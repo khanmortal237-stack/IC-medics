@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b55"><link rel="manifest" href="manifest.webmanifest">
+<title>IC Medics</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><strong>IC Medics</strong><small>Offline Pharmacy ERP · Admin + 5 Staff</small></div><span id="connection">Offline-ready</span></header>
+<main>
+<section id="setup" class="panel hidden">
+<h1>Set up pharmacy vault</h1><p>Create the Owner account. This password protects the encrypted database. Keep it safe.</p>
+<label>Owner username<input id="ownerName" value="admin" autocomplete="username"></label>
+<label>Owner password (12+ characters)<input id="ownerPass" type="password" autocomplete="new-password"></label>
+<label>Confirm password<input id="ownerPass2" type="password"></label>
+<button id="createOwner">Create secure vault</button><p class="hint">A lost password cannot be recovered. Keep a separate copy of your encrypted backup.</p>
+</section>
+<section id="login" class="panel hidden">
+<h1>Sign in</h1><label>Username<input id="loginName" autocomplete="username"></label>
+<label>Password<input id="loginPass" type="password" autocomplete="current-password"></label>
+<button id="loginBtn">Unlock and sign in</button><p id="loginError" class="error"></p>
+</section>
+<section id="app" class="hidden">
+<div class="toolbar"><div>Signed in: <b id="who"></b> <span id="role"></span></div><button class="secondary" id="logout">Lock / Sign out</button></div>
+<nav id="nav">
+<button data-tab="billing" class="active">Billing</button><button data-tab="medicines">Medicines</button><button data-tab="history">Bills</button><button data-tab="reminders">Reminders</button><button data-tab="purchases" class="admin-only">Purchases</button><button data-tab="accounts" class="admin-only">Accounts</button><button data-tab="operations" class="admin-only">Operations</button><button data-tab="reports" class="admin-only">Reports</button><button data-tab="settings" class="admin-only">Admin & Backup</button>
+</nav>
+<section id="billing" class="tab panel">
+<h2>New bill</h2><div class="grid2"><label>Bill type<select id="billType"><option value="simple">Simple pharmacy bill</option><option value="gst">GST tax invoice</option></select></label><label>Customer name<input id="customer" placeholder="Walk-in customer"></label></div>
+<div class="grid2"><label>Medicine<select id="billMedicine"></select></label><label>Quantity<input id="billQty" type="number" min="1" value="1"></label></div>
+<button id="addLine" class="secondary">Add medicine to bill</button><div id="cart"></div>
+<div class="grid2"><label>Discount (₹)<input id="discount" type="number" min="0" value="0"></label><label>Payment<select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select></label></div>
+<button id="saveBill">Save bill</button><p id="billMessage" class="hint"></p>
+</section>
+<section id="medicines" class="tab panel hidden">
+<h2>Medicine stock</h2><div id="stockList"></div>
+<div class="admin-only"><h3>Add / update medicine (Admin only)</h3>
+<div class="grid2"><label>Medicine name<input id="medName"></label><label>Batch number<input id="medBatch"></label>
+<label>Expiry date<input id="medExpiry" type="date"></label><label>Quantity<input id="medStock" type="number" min="0"></label>
+<label>MRP per unit (₹)<input id="medPrice" type="number" min="0" step="0.01"></label><label>HSN code<input id="medHsn"></label>
+<label>GST rate (%)<input id="medGst" type="number" min="0" max="100" step="0.01" value="0"></label></div>
+<button id="saveMedicine">Save medicine</button></div>
+</section>
+<section id="history" class="tab panel hidden"><h2>Bill history</h2><div id="billList"></div><p class="hint">Staff can view bills but cannot edit or cancel them. Admin changes are recorded in the audit log.</p></section>
+<section id="reminders" class="tab panel hidden">
+<h2>Reminders & alerts</h2><p class="hint">Automatic stock and expiry warnings are calculated from your medicine batches. Add your own payment, supplier, license and daily-task reminders below.</p>
+<div id="alertSummary"></div><div id="reminderList"></div>
+<div class="admin-only"><h3>Add reminder (Admin only)</h3>
+<div class="grid2"><label>Reminder title<input id="remTitle" placeholder="e.g. Supplier payment"></label>
+<label>Type<select id="remType"><option>Expiry follow-up</option><option>Low stock reorder</option><option>Supplier payment</option><option>Customer payment</option><option>License / compliance</option><option>Daily task</option><option>Other</option></select></label>
+<label>Due date<input id="remDate" type="date"></label><label>Reminder time<input id="remTime" type="time" value="09:00"></label></div>
+<label>Notes<input id="remNotes" placeholder="Optional details"></label><button id="saveReminder">Save reminder</button><button id="enableNotifications" class="secondary">Enable browser notifications</button><p id="remMessage" class="hint"></p>
+</div></section>
+<section id="purchases" class="tab panel hidden admin-only"><h2>Purchase & supplier ledger</h2>
+<div class="grid2"><label>Supplier<input id="purSupplier" placeholder="Supplier name"></label><label>Supplier invoice no.<input id="purInvoice"></label><label>Medicine<input id="purMedicine" placeholder="Medicine / brand"></label><label>Batch<input id="purBatch"></label><label>Expiry<input id="purExpiry" type="date"></label><label>Quantity<input id="purQty" type="number" min="1" value="1"></label><label>Purchase rate (₹)<input id="purRate" type="number" min="0" step="0.01"></label><label>MRP (₹)<input id="purMrp" type="number" min="0" step="0.01"></label><label>GST %<input id="purGst" type="number" min="0" max="100" step="0.01" value="0"></label><label>Payment status<select id="purStatus"><option>Paid</option><option>Credit</option><option>Partial</option></select></label><label>Amount paid (₹)<input id="purPaid" type="number" min="0" value="0"></label></div><button id="savePurchase">Save purchase & add stock</button><div id="purchaseList"></div></section>
+<section id="accounts" class="tab panel hidden admin-only"><h2>Suppliers, customers & expenses</h2>
+<h3>Supplier records</h3><div class="grid2"><label>Supplier name<input id="supName"></label><label>Phone<input id="supPhone"></label><label>Address<input id="supAddress"></label><label>Opening balance payable (₹)<input id="supBalance" type="number" min="0" value="0"></label></div><button id="saveSupplier">Save supplier</button><div id="supplierList"></div>
+<h3>Supplier payments</h3><div class="grid2"><label>Supplier<input id="supPayName"></label><label>Payment amount (₹)<input id="supPayAmount" type="number" min="0" step="0.01"></label><label>Date<input id="supPayDate" type="date"></label><label>Reference / notes<input id="supPayNotes"></label></div><button id="saveSupplierPayment">Record supplier payment</button><div id="supplierPayments"></div>
+<h3>Customer credit / udhaar receipts</h3><div class="grid2"><label>Customer<input id="custReceiptName"></label><label>Received amount (₹)<input id="custReceiptAmount" type="number" min="0" step="0.01"></label><label>Date<input id="custReceiptDate" type="date"></label><label>Reference / notes<input id="custReceiptNotes"></label></div><button id="saveCustomerReceipt">Record customer receipt</button><div id="customerLedger"></div>
+<h3>Expenses</h3><div class="grid2"><label>Expense category<input id="expCategory" placeholder="Rent / electricity / salary"></label><label>Amount (₹)<input id="expAmount" type="number" min="0" step="0.01"></label><label>Date<input id="expDate" type="date"></label><label>Notes<input id="expNotes"></label></div><button id="saveExpense">Save expense</button><div id="expenseList"></div></section>
+<section id="operations" class="tab panel hidden admin-only"><h2>Returns, cash closing & staff attendance</h2>
+<h3>Medicine return / damaged stock</h3><div class="grid2"><label>Medicine / batch<input id="retMedicine"></label><label>Quantity<input id="retQty" type="number" min="1" value="1"></label><label>Reason<select id="retReason"><option>Customer return - resalable</option><option>Damaged</option><option>Expired</option><option>Supplier return</option><option>Other</option></select></label><label>Notes<input id="retNotes"></label></div><button id="saveReturn">Record return / adjustment</button><div id="returnList"></div>
+<h3>Daily cash counter closing</h3><div class="grid2"><label>Date<input id="closeDate" type="date"></label><label>Cash counted (₹)<input id="closeCash" type="number" min="0" step="0.01"></label><label>UPI total (₹)<input id="closeUpi" type="number" min="0" step="0.01"></label><label>Card total (₹)<input id="closeCard" type="number" min="0" step="0.01"></label><label>Notes<input id="closeNotes"></label></div><button id="saveClosing">Save daily closing</button><div id="closingList"></div>
+<h3>Staff attendance</h3><div class="grid2"><label>Staff username<input id="attStaff"></label><label>Date<input id="attDate" type="date"></label><label>Status<select id="attStatus"><option>Present</option><option>Absent</option><option>Leave</option></select></label><label>Notes<input id="attNotes"></label></div><button id="saveAttendance">Save attendance</button><div id="attendanceList"></div></section>
+<section id="reports" class="tab panel hidden admin-only"><h2>Business reports</h2><div id="reportSummary"></div><button id="exportCsv" class="secondary">Export sales CSV</button><button id="exportDataCsv" class="secondary">Export stock CSV</button><p class="hint">Figures are operational summaries from entries recorded in this app; reconcile with invoices, bank statements and accounting records.</p></section>
+<section id="settings" class="tab panel hidden">
+<h2>Admin settings</h2><h3>Pharmacy invoice details</h3>
+<div class="grid2"><label>Pharmacy name<input id="shopName" value="IC Medics"></label><label>GSTIN<input id="gstin" placeholder="Enter GSTIN if registered"></label>
+<label>Address<input id="shopAddress"></label><label>State<input id="shopState" value="Uttar Pradesh"></label><label>Phone<input id="shopPhone"></label></div><button id="saveBusiness" class="secondary">Save business details</button>
+<h3>Create staff account</h3><div class="grid2"><label>Staff username<input id="staffName"></label><label>Temporary password (12+ characters)<input id="staffPass" type="password"></label></div><button id="addStaff">Create staff account</button><p id="staffMessage" class="hint"></p>
+<h3>Encrypted backup</h3><p>Exports the complete encrypted vault. The file cannot be read without a valid account password.</p><button id="exportBackup">Download encrypted backup</button>
+<label>Restore encrypted backup<input id="importBackup" type="file" accept=".icmedico,application/json"></label><p id="backupMessage" class="hint"></p>
+<h3>Audit history</h3><div id="auditList"></div>
+</section>
+</section>
+</main><footer>Local device storage • No cloud sync • Keep encrypted backups safe</footer>
+<script src="app.js"></script>
+</body></html>
